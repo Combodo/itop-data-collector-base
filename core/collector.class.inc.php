@@ -1008,7 +1008,7 @@ abstract class Collector
 		foreach ($aDS1 as $sKey => $value) {
 			if (in_array($sKey, Collector::READONLY_FIELDS)){
 				// Ignore all read-only attributes
-				break;
+				continue;
 			}
 
 			switch ($sKey) {
@@ -1026,8 +1026,7 @@ abstract class Collector
 								// Missing non-optional attribute
 								Utils::Log(LOG_DEBUG, 'Comparison: The definition of the non-optional attribute \'%1$s\' is missing. Data sources differ.', $sAttCode);
 
-								return false;
-							}
+							return false;
 
 						} else {
 							if (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
@@ -1069,10 +1068,11 @@ abstract class Collector
 		foreach ($aDS2 as $sKey => $value) {
 			if (in_array($sKey, Collector::READONLY_FIELDS)){
 				// Ignore all read-only attributes
-				break;
+				continue;
 			}
 
 			if (!array_key_exists($sKey, $aDS1)) {
+				//locally unknown fields can NOT be updated. so it is useless to update datasynchro on itop
 				Utils::Log(LOG_DEBUG, 'Comparison: Found an extra property \'%1$s\' in iTop. Data sources differ.', $sKey);
 
 				return false;
