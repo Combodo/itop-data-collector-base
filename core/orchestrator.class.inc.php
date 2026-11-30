@@ -49,6 +49,8 @@ class Orchestrator
 	 */
 	public static function UseCollectionPlan($sCollectionPlanClass)
 	{
+		static::$aCollectors = [];
+
 		$oReflection = new ReflectionClass($sCollectionPlanClass);
 		if (!$oReflection->IsSubclassOf(CollectionPlan::class)) {
 			throw new Exception('Cannot register a CollectionPlan class ('.$sCollectionPlanClass.') which is not derived from CollectionPlan.');
