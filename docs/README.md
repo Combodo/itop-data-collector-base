@@ -48,7 +48,7 @@ status `obsolete`. A new one gets the next free number.
 
 - The tests in `tests/php-unit-tests/` are the executable specification. Read the tests of the class you are changing
   first.
-- Collector base: https://www.itophub.io/wiki/page?id=extensions%3Aitop-data-collector-base
+- Collector base: https://www.itophub.io/wiki/page?id=extensions:itop-data-collector-base
 - Data synchronization: https://www.itophub.io/wiki/page?id=latest:advancedtopics:data_synchro_overview
 - `synchro_import.php`: https://www.itophub.io/wiki/page?id=latest:advancedtopics:synchro_import
 - `synchro_exec.php`: https://www.itophub.io/wiki/page?id=latest:advancedtopics:synchro_exec
