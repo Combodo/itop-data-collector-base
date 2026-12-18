@@ -41,6 +41,15 @@ abstract class Collector
 	 * @var string TABLENAME_PATTERN used to validate data synchro table name
 	 */
 	public const TABLENAME_PATTERN = '/^[A-Za-z0-9_]*$/';
+	public const READONLY_FIELDS = [
+		'friendlyname',
+		'user_id_friendlyname',
+		'user_id_finalclass_recall',
+		'notify_contact_id_friendlyname',
+		'notify_contact_id_finalclass_recall',
+		'notify_contact_id_obsolescence_flag',
+		'notify_contact_id_archive_flag',
+	];
 
 	protected $sProjectName;
 	protected $sSynchroDataSourceDefinitionFile;
@@ -255,6 +264,16 @@ abstract class Collector
 	public function GetName()
 	{
 		return get_class($this);
+	}
+
+	public function GetSourceId()
+	{
+		return $this->iSourceId;
+	}
+
+	protected function SetSourceId($iSourceId)
+	{
+		$this->iSourceId = $iSourceId;
 	}
 
 	public function GetVersion()
@@ -514,7 +533,7 @@ abstract class Collector
 							} else {
 								$iKey = (int)$aData['key'];
 							}
-							$this->iSourceId = $iKey;
+							$this->SetSourceId($iKey);
 							RestClient::GetFullSynchroDataSource($aCurrentSourceDefinition, $this->iSourceId);
 							if ($this->DataSourcesAreEquivalent($aExpectedSourceDefinition, $aCurrentSourceDefinition)) {
 								Utils::Log(LOG_INFO, "Ok, the Synchro Data Source '{$this->sSourceName}' exists in iTop and is up to date");
@@ -847,18 +866,21 @@ abstract class Collector
 		return static::$oCallItopService->CallItopViaHttp($sUri, $aAdditionalData, $iTimeOut);
 	}
 
-	protected function CreateSynchroDataSource($aSourceDefinition, $sComment)
+	protected function CreateSynchroDataSource($aSourceDefinition, $sComment, RestClient $oClient = null)
 	{
-		$oClient = new RestClient();
+		if ($oClient === null) {
+			$oClient = new RestClient();
+		}
+
 		$ret = false;
 
 		// Ignore read-only fields
-		unset($aSourceDefinition['friendlyname']);
-		unset($aSourceDefinition['user_id_friendlyname']);
-		unset($aSourceDefinition['user_id_finalclass_recall']);
-		unset($aSourceDefinition['notify_contact_id_friendlyname']);
-		unset($aSourceDefinition['notify_contact_id_finalclass_recall']);
-		unset($aSourceDefinition['notify_contact_id_obsolescence_flag']);
+		foreach (static::READONLY_FIELDS as $sField) {
+			if (array_key_exists($sField, $aSourceDefinition)) {
+				unset($aSourceDefinition[$sField]);
+			}
+		}
+
 		// SynchroAttributes will be processed one by one, below
 		$aSynchroAttr = $aSourceDefinition['attribute_list'];
 		unset($aSourceDefinition['attribute_list']);
@@ -868,9 +890,9 @@ abstract class Collector
 			$aCreatedObj = reset($aResult['objects']);
 			$aExpectedAttrDef = $aCreatedObj['fields']['attribute_list'];
 			$iKey = (int)$aCreatedObj['key'];
-			$this->iSourceId = $iKey;
+			$this->SetSourceId($iKey);
 
-			if ($this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment)) {
+			if ($this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment, $oClient)) {
 				$ret = $this->iSourceId;
 			}
 		} else {
@@ -880,18 +902,18 @@ abstract class Collector
 		return $ret;
 	}
 
-	protected function UpdateSynchroDataSource($aSourceDefinition, $sComment)
+	protected function UpdateSynchroDataSource($aSourceDefinition, $sComment, RestClient $oClient = null)
 	{
-		$bRet = true;
-		$oClient = new RestClient();
-
+		if ($oClient === null) {
+			$oClient = new RestClient();
+		}
 		// Ignore read-only fields
-		unset($aSourceDefinition['friendlyname']);
-		unset($aSourceDefinition['user_id_friendlyname']);
-		unset($aSourceDefinition['user_id_finalclass_recall']);
-		unset($aSourceDefinition['notify_contact_id_friendlyname']);
-		unset($aSourceDefinition['notify_contact_id_finalclass_recall']);
-		unset($aSourceDefinition['notify_contact_id_obsolescence_flag']);
+		foreach (static::READONLY_FIELDS as $sField) {
+			if (array_key_exists($sField, $aSourceDefinition)) {
+				unset($aSourceDefinition[$sField]);
+			}
+		}
+
 		// SynchroAttributes will be processed one by one, below
 		$aSynchroAttr = $aSourceDefinition['attribute_list'];
 		unset($aSourceDefinition['attribute_list']);
@@ -901,7 +923,7 @@ abstract class Collector
 		if ($bRet) {
 			$aUpdatedObj = reset($aResult['objects']);
 			$aExpectedAttrDef = $aUpdatedObj['fields']['attribute_list'];
-			$bRet = $this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment);
+			$bRet = $this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment, $oClient);
 		} else {
 			Utils::Log(LOG_ERR, "Failed to update the SynchroDataSource '{$aSourceDefinition['name']}' ({$this->iSourceId}). Reason: {$aResult['message']} ({$aResult['code']})");
 		}
@@ -981,19 +1003,14 @@ abstract class Collector
 	protected function DataSourcesAreEquivalent($aDS1, $aDS2)
 	{
 		foreach ($aDS1 as $sKey => $value) {
-			switch ($sKey) {
-				case 'friendlyname':
-				case 'user_id_friendlyname':
-				case 'user_id_finalclass_recall':
-				case 'notify_contact_id_friendlyname':
-				case 'notify_contact_id_finalclass_recall':
-				case 'notify_contact_id_obsolescence_flag':
-				case 'notify_contact_id_archive_flag':
-					// Ignore all read-only attributes
-					break;
+			if (in_array($sKey, static::READONLY_FIELDS)) {
+				// Ignore all read-only attributes
+				continue;
+			}
 
+			switch ($sKey) {
 				case 'attribute_list':
-					foreach ($value as $sKey => $aDef) {
+					foreach ($value as $aDef) {
 						$sAttCode = $aDef['attcode'];
 						$aDef2 = $this->FindAttr($sAttCode, $aDS2['attribute_list']);
 						if ($aDef2 === false) {
@@ -1008,25 +1025,22 @@ abstract class Collector
 
 								return false;
 							}
+						} elseif (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
+							// Definitions are different
+							Utils::Log(
+								LOG_DEBUG,
+								'Comparison: The definitions of the attribute \'%1$s\' are different. Data sources differ:\nExpected values:%2$s------------\nCurrent values in iTop:%3$s\n',
+								$sAttCode,
+								print_r($aDef, true),
+								print_r($aDef2, true)
+							);
 
-						} else {
-							if (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
-								// Definitions are different
-								Utils::Log(
-									LOG_DEBUG,
-									'Comparison: The definitions of the attribute \'%1$s\' are different. Data sources differ:\nExpected values:%2$s------------\nCurrent values in iTop:%3$s\n',
-									$sAttCode,
-									print_r($aDef, true),
-									print_r($aDef2, true)
-								);
-
-								return false;
-							}
+							return false;
 						}
 					}
 
 					// Now check the other way around: are there too many attributes defined?
-					foreach ($aDS2['attribute_list'] as $sKey => $aDef) {
+					foreach ($aDS2['attribute_list'] as $aDef) {
 						$sAttCode = $aDef['attcode'];
 						if (!$this->FindAttr($sAttCode, $aDS1['attribute_list']) && !$this->AttributeIsOptional($sAttCode)) {
 							Utils::Log(LOG_NOTICE, 'Comparison: Found the extra definition of the non-optional attribute \'%1$s\' in iTop. Data sources differ. Nothing to do. Update json definition if you want to update this field in iTop.', $sAttCode);
@@ -1047,23 +1061,16 @@ abstract class Collector
 		}
 		//Check the other way around
 		foreach ($aDS2 as $sKey => $value) {
-			switch ($sKey) {
-				case 'friendlyname':
-				case 'user_id_friendlyname':
-				case 'user_id_finalclass_recall':
-				case 'notify_contact_id_friendlyname':
-				case 'notify_contact_id_finalclass_recall':
-				case 'notify_contact_id_obsolescence_flag':
-				case 'notify_contact_id_archive_flag':
-					// Ignore all read-only attributes
-					break;
+			if (in_array($sKey, static::READONLY_FIELDS)) {
+				// Ignore all read-only attributes
+				continue;
+			}
 
-				default:
-					if (!array_key_exists($sKey, $aDS1)) {
-						Utils::Log(LOG_DEBUG, 'Comparison: Found an extra property \'%1$s\' in iTop. Data sources differ.', $sKey);
+			if (!array_key_exists($sKey, $aDS1)) {
+				//locally unknown fields can NOT be updated. so it is useless to update datasynchro on itop
+				Utils::Log(LOG_DEBUG, 'Comparison: Found an extra property \'%1$s\' in iTop. Data sources differ.', $sKey);
 
-						return false;
-					}
+				return false;
 			}
 		}
 
