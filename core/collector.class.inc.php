@@ -333,7 +333,7 @@ abstract class Collector
 
 				if (($hCSV !== false) && ($hOutputCSV !== false)) {
 					$iLineIndex = 0;
-					while (($aData = fgetcsv($hCSV, 10000, $this->sSeparator, escape: '\\')) !== false) {
+					while (($aData = fgetcsv($hCSV, 0, $this->sSeparator, escape: '\\')) !== false) {
 						//process
 						try {
 							$this->ProcessLineBeforeSynchro($aData, $iLineIndex);
