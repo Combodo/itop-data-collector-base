@@ -892,7 +892,7 @@ abstract class Collector
 			$iKey = (int)$aCreatedObj['key'];
 			$this->SetSourceId($iKey);
 
-			if ($this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment)) {
+			if ($this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment, $oClient)) {
 				$ret = $this->iSourceId;
 			}
 		} else {
@@ -923,7 +923,7 @@ abstract class Collector
 		if ($bRet) {
 			$aUpdatedObj = reset($aResult['objects']);
 			$aExpectedAttrDef = $aUpdatedObj['fields']['attribute_list'];
-			$bRet = $this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment);
+			$bRet = $this->UpdateSDSAttributes($aExpectedAttrDef, $aSynchroAttr, $sComment, $oClient);
 		} else {
 			Utils::Log(LOG_ERR, "Failed to update the SynchroDataSource '{$aSourceDefinition['name']}' ({$this->iSourceId}). Reason: {$aResult['message']} ({$aResult['code']})");
 		}

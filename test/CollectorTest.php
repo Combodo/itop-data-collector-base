@@ -369,7 +369,7 @@ CSV;
 		$this->InvokeNonPublicMethod(get_class($oCollector), 'SetSourceId', $oCollector, ['123']);
 		$bRet = $this->InvokeNonPublicMethod(get_class($oCollector), 'UpdateSynchroDataSource', $oCollector, [$aSourceDefinition, $sComment, $oMockClient]);
 
-		$this->assertEquals('123', $bRet);
+		$this->assertTrue($bRet);
 	}
 
 	public function DataSourcesAreEquivalentProvider()
