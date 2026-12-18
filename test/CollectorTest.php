@@ -42,6 +42,30 @@ class CollectorTest extends TestCase
 		}
 	}
 
+	public function testLongRawCsvRecord(): void
+	{
+		$oCollector = $this->getMockForAbstractClass(\Collector::class);
+		$sName = get_class($oCollector);
+		$sInput = Utils::GetDataFilePath($sName.'.raw-1.csv');
+		$sOutput = Utils::GetDataFilePath($sName.'-1.csv');
+		$sLongField = str_repeat('a', 11000);
+		try {
+			file_put_contents($sInput, "1;$sLongField;end\n2;short;next\n");
+			$oMethod = new \ReflectionMethod($oCollector, 'DoProcessBeforeSynchro');
+			$oMethod->invoke($oCollector);
+
+			$aLines = file($sOutput, FILE_IGNORE_NEW_LINES);
+			$this->assertCount(2, $aLines);
+			$this->assertSame(["1;$sLongField;end", '2;short;next'], $aLines);
+		} finally {
+			foreach ([$sInput, $sOutput] as $sFile) {
+				if (is_file($sFile)) {
+					unlink($sFile);
+				}
+			}
+		}
+	}
+
 	public function AttributeIsNullifiedProvider()
 	{
 		$sEmptyConfig = '<iTopPersonCollector_nullified_attributes></iTopPersonCollector_nullified_attributes>';
