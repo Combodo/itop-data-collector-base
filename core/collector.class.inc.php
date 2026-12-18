@@ -1026,7 +1026,8 @@ abstract class Collector
 								// Missing non-optional attribute
 								Utils::Log(LOG_DEBUG, 'Comparison: The definition of the non-optional attribute \'%1$s\' is missing. Data sources differ.', $sAttCode);
 
-							return false;
+								return false;
+							}
 
 						} else {
 							if (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
