@@ -176,8 +176,7 @@ class RestClient
 			$aAttributes[$aAttr['finalclass']][] = $aAttr['attcode'];
 		}
 
-		if ($oRestClient === null)
-		{
+		if ($oRestClient === null) {
 			$oRestClient = new RestClient();
 		}
 		foreach ($aAttributes as $sFinalClass => $aAttCodes) {
@@ -209,8 +208,8 @@ class RestClient
 		}
 
 		// Don't care about these read-only fields
-		foreach (Collector::READONLY_FIELDS as $sField){
-			if (array_key_exists($sField, $aSource)){
+		foreach (Collector::READONLY_FIELDS as $sField) {
+			if (array_key_exists($sField, $aSource)) {
 				unset($aSource[$sField]);
 			}
 		}

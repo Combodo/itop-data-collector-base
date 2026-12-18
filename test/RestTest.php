@@ -118,7 +118,8 @@ class RestTest extends TestCase
 		$this->assertEquals(['retcode' => 0], $oRestClient->ListOperations());
 	}
 
-	public function testGetFullSynchroDataSource(){
+	public function testGetFullSynchroDataSource()
+	{
 		require_once(APPROOT.'core/collector.class.inc.php');
 		$oMockClient = $this->CreateMock('RestClient');
 
@@ -129,8 +130,8 @@ class RestTest extends TestCase
 		];
 
 		$aAttributeList = [];
-		foreach ($aFields as $sField => $sClass){
-			$aAttributeList []= [
+		foreach ($aFields as $sField => $sClass) {
+			$aAttributeList [] = [
 				'attcode' => $sField,
 				'finalclass' => $sClass,
 			];
@@ -170,8 +171,8 @@ OQL;
 					"sync_source_id" =>  'sync_source_id', //should be removed
 					"sync_source_name" =>  'sync_source_name', //should be removed
 					"sync_source_id_friendlyname" =>  'sync_source_id_friendlyname',  //should be removed
-					"fake_field" =>  'fake_field'
-				]
+					"fake_field" =>  'fake_field',
+				],
 			],
 			[
 				'fields' => [
@@ -189,7 +190,7 @@ OQL;
 					"sync_source_name" =>  'sync_source_name', //should be removed
 					"sync_source_id_friendlyname" =>  'sync_source_id_friendlyname',  //should be removed
 					"fake_field2" =>  'fake_field2',
-				]
+				],
 			],
 		];
 		$aReturnObjects2 = [
@@ -208,8 +209,8 @@ OQL;
 					"sync_source_id" =>  'sync_source_id', //should be removed
 					"sync_source_name" =>  'sync_source_name', //should be removed
 					"sync_source_id_friendlyname" =>  'sync_source_id_friendlyname',  //should be removed
-					"fake_field3" =>  'fake_field3'
-				]
+					"fake_field3" =>  'fake_field3',
+				],
 			],
 		];
 		$oMockClient->expects($this->exactly(2))
@@ -256,7 +257,7 @@ OQL;
 					'attribute_qualifier' => "'",
 					"fake_field3" =>  'fake_field3',
 				],
-			]
+			],
 		];
 		$this->assertEquals($aExpected, $aSource);
 	}

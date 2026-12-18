@@ -29,8 +29,9 @@ class iTopPersonCollector extends Collector
 	/**
 	 * @return array
 	 */
-	public function GetOptionalAttributes() {
-		if (! isset($this->aOptionalAttributes)){
+	public function GetOptionalAttributes()
+	{
+		if (! isset($this->aOptionalAttributes)) {
 			return ['optional'];
 		}
 		return $this->aOptionalAttributes;
@@ -39,10 +40,10 @@ class iTopPersonCollector extends Collector
 	/**
 	 * @param array $aOptionalAttributes
 	 */
-	public function SetOptionalAttributes($aOptionalAttributes) {
+	public function SetOptionalAttributes($aOptionalAttributes)
+	{
 		$this->aOptionalAttributes = $aOptionalAttributes;
 	}
-
 
 	/**
 	 * {@inheritDoc}

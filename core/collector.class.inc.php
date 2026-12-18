@@ -41,7 +41,7 @@ abstract class Collector
 	 * @var string TABLENAME_PATTERN used to validate data synchro table name
 	 */
 	public const TABLENAME_PATTERN = '/^[A-Za-z0-9_]*$/';
-	const READONLY_FIELDS = [
+	public const READONLY_FIELDS = [
 		'friendlyname',
 		'user_id_friendlyname',
 		'user_id_finalclass_recall',
@@ -275,7 +275,6 @@ abstract class Collector
 	{
 		$this->iSourceId = $iSourceId;
 	}
-
 
 	public function GetVersion()
 	{
@@ -869,16 +868,15 @@ abstract class Collector
 
 	protected function CreateSynchroDataSource($aSourceDefinition, $sComment, RestClient $oClient = null)
 	{
-		if ($oClient === null)
-		{
+		if ($oClient === null) {
 			$oClient = new RestClient();
 		}
 
 		$ret = false;
 
 		// Ignore read-only fields
-		foreach (static::READONLY_FIELDS as $sField){
-			if (array_key_exists($sField, $aSourceDefinition)){
+		foreach (static::READONLY_FIELDS as $sField) {
+			if (array_key_exists($sField, $aSourceDefinition)) {
 				unset($aSourceDefinition[$sField]);
 			}
 		}
@@ -906,13 +904,12 @@ abstract class Collector
 
 	protected function UpdateSynchroDataSource($aSourceDefinition, $sComment, RestClient $oClient = null)
 	{
-		if ($oClient === null)
-		{
+		if ($oClient === null) {
 			$oClient = new RestClient();
 		}
 		// Ignore read-only fields
-		foreach (static::READONLY_FIELDS as $sField){
-			if (array_key_exists($sField, $aSourceDefinition)){
+		foreach (static::READONLY_FIELDS as $sField) {
+			if (array_key_exists($sField, $aSourceDefinition)) {
 				unset($aSourceDefinition[$sField]);
 			}
 		}
@@ -1006,7 +1003,7 @@ abstract class Collector
 	protected function DataSourcesAreEquivalent($aDS1, $aDS2)
 	{
 		foreach ($aDS1 as $sKey => $value) {
-			if (in_array($sKey, static::READONLY_FIELDS)){
+			if (in_array($sKey, static::READONLY_FIELDS)) {
 				// Ignore all read-only attributes
 				continue;
 			}
@@ -1028,20 +1025,17 @@ abstract class Collector
 
 								return false;
 							}
+						} elseif (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
+							// Definitions are different
+							Utils::Log(
+								LOG_DEBUG,
+								'Comparison: The definitions of the attribute \'%1$s\' are different. Data sources differ:\nExpected values:%2$s------------\nCurrent values in iTop:%3$s\n',
+								$sAttCode,
+								print_r($aDef, true),
+								print_r($aDef2, true)
+							);
 
-						} else {
-							if (($aDef != $aDef2) && (!$this->AttributeIsOptional($sAttCode))) {
-								// Definitions are different
-								Utils::Log(
-									LOG_DEBUG,
-									'Comparison: The definitions of the attribute \'%1$s\' are different. Data sources differ:\nExpected values:%2$s------------\nCurrent values in iTop:%3$s\n',
-									$sAttCode,
-									print_r($aDef, true),
-									print_r($aDef2, true)
-								);
-
-								return false;
-							}
+							return false;
 						}
 					}
 
@@ -1067,7 +1061,7 @@ abstract class Collector
 		}
 		//Check the other way around
 		foreach ($aDS2 as $sKey => $value) {
-			if (in_array($sKey, static::READONLY_FIELDS)){
+			if (in_array($sKey, static::READONLY_FIELDS)) {
 				// Ignore all read-only attributes
 				continue;
 			}
