@@ -454,8 +454,11 @@ CSV;
 		$sContent = str_replace("ADDITIONAL_FIELD_NAME", "$sFieldToTest", $sContent);
 		$sContent = str_replace("delete_policy_retention_value", $delete_policy_retention_value, $sContent);
 		$sDS1 = json_decode($sContent, true);
+		$sDS1[$sFieldToTest] = 'ignored read-only value';
 		$sDS2 = json_decode(file_get_contents($sResourceDir . "ds1.json"), true);
+		unset($sDS2[$sFieldToTest]);
 		$bRet = $this->InvokeNonPublicMethod(get_class($oCollector), 'DataSourcesAreEquivalent', $oCollector, [ $sDS1, $sDS2 ]);
+		$this->assertEquals($bExpected, $this->InvokeNonPublicMethod(get_class($oCollector), 'DataSourcesAreEquivalent', $oCollector, [ $sDS2, $sDS1 ]), $sMessage);
 
 		var_dump($sDS1);
 		var_dump($sDS2);
