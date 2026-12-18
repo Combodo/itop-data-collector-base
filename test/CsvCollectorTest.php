@@ -65,6 +65,34 @@ class CsvCollectorTest extends CollectorTest
 		$this->assertEquals($sExpected_content, file_get_contents(APPROOT."/data/iTopPersonCsvCollector-1.csv"));
 	}
 
+	/**
+	 * @dataProvider SpreadsheetInputProvider
+	 */
+	public function testSpreadsheetInput($sPrefix, $sSeparator)
+	{
+		$this->copy(APPROOT."/test/single_csv/common/*");
+		$this->copy(APPROOT."/test/single_csv/nominal/*");
+		$sFile = self::$sCollectorPath."iTopPersonCsvCollector.csv";
+		$aLines = file($sFile, FILE_IGNORE_NEW_LINES);
+		$aLines[0] = str_replace('primary_key', '"primary_key"', $aLines[0]);
+		file_put_contents($sFile, $sPrefix.implode($sSeparator, $aLines));
+
+		require_once self::$sCollectorPath."iTopPersonCsvCollector.class.inc.php";
+		Utils::LoadConfig();
+		$oCollector = new iTopPersonCsvCollector();
+		$oCollector->Init();
+		$this->assertTrue($oCollector->Collect());
+		$this->assertFileEquals(self::$sCollectorPath."expected_generated.csv", APPROOT."/data/iTopPersonCsvCollector-1.csv");
+	}
+
+	public function SpreadsheetInputProvider()
+	{
+		return [
+			'BOM before quoted header' => ["\xEF\xBB\xBF", "\n"],
+			'blank lines between records' => ["", "\n\n"],
+		];
+	}
+
 	public function OrgCollectorProvider()
 	{
 		return [

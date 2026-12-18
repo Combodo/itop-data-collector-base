@@ -201,7 +201,15 @@ abstract class CSVCollector extends Collector
 		file_put_contents($sTmpFile, iconv($this->sCsvEncoding, $this->GetCharset(), stream_get_contents($hHandle)));
 		$oTmpHandle = fopen($sTmpFile, "r");
 
+		// Skip a UTF-8 BOM before fgetcsv interprets the first enclosure.
+		if (strtoupper($this->GetCharset()) === 'UTF-8' && fread($oTmpHandle, 3) !== "\xEF\xBB\xBF") {
+			rewind($oTmpHandle);
+		}
+
 		while (($aData = fgetcsv($oTmpHandle, 0, $this->sCsvSeparator, escape: '\\')) !== false) {
+			if ($aData === [null]) {
+				continue;
+			}
 			$this->aCsvFieldsPerLine[] = $aData;
 		}
 
